@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuesioner Pra-Nikah</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #fdf2f8, #eef2ff);
+      color: #1f2937;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    h1 { margin-bottom: 8px; color: #be185d; }
+    h2 { color: #4338ca; margin-top: 0; }
+    .desc { color: #6b7280; line-height: 1.6; }
+    label { display: block; margin: 10px 0 6px; font-weight: bold; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .question {
+      padding: 16px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .question:last-child { border-bottom: none; }
+    .scale {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .scale label {
+      font-weight: normal;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #be185d, #4338ca);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    button:hover { opacity: 0.95; }
+    .result {
+      display: none;
+      text-align: center;
+      border: 2px solid #fbcfe8;
+    }
+    .score {
+      font-size: 42px;
+      font-weight: bold;
+      color: #be185d;
+      margin: 12px 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-weight: bold;
+    }
+    .note {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+    .footer {
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Kuesioner Pra-Nikah</h1>
+      <p class="desc">Form ini dibuat untuk mengenal calon pasangan sebelum menikah. Jawablah dengan jujur. Tidak ada jawaban benar atau salah.</p>
+      <label>Nama</label>
+      <input type="text" id="nama" placeholder="Masukkan nama" />
+    </div>
+
+    <form id="quizForm"></form>
+
+    <div class="card result" id="resultBox">
+      <h2>Hasil Kecocokan</h2>
+      <p>Skor total dari jawaban skala:</p>
+      <div class="score" id="scoreText">0</div>
+      <div class="badge" id="categoryText">-</div>
+      <p class="note" id="adviceText"></p>
+      <p class="note">Catatan: Hasil ini bukan keputusan mutlak, tetapi bahan diskusi untuk saling memahami sebelum menikah.</p>
+    </div>
+
+    <div class="footer">Dibuat untuk diskusi pra-nikah yang lebih terbuka dan sehat.</div>
+  </div>
+
+  <script>
+    const sections = [
+      {
+        title: "A. Nilai Hidup & Prinsip",
+        questions: [
+          ["Pernikahan adalah komitmen seumur hidup", "scale"],
+          ["Kejujuran lebih penting dari kenyamanan", "scale"],
+          ["Saya siap berkorban untuk keluarga", "scale"],
+          ["Saya menjunjung tinggi kesetiaan", "scale"],
+          ["Saya memiliki tujuan hidup yang jelas", "scale"],
+          ["Saya konsisten dengan prinsip hidup", "scale"],
+          ["Saya terbuka terhadap perubahan", "scale"],
+          ["Saya siap menghadapi kesulitan hidup", "scale"],
+          ["Saya menghargai pasangan sebagai partner", "scale"],
+          ["Saya tidak mudah menyerah dalam hubungan", "scale"]
+        ]
+      },
+      {
+        title: "B. Komunikasi & Konflik",
+        questions: [
+          ["Saya mudah mengungkapkan perasaan", "scale"],
+          ["Saya mampu mengontrol emosi saat marah", "scale"],
+          ["Saya mau mendengarkan pasangan", "scale"],
+          ["Saya tidak menyimpan masalah terlalu lama", "scale"],
+          ["Saya terbuka terhadap kritik", "scale"],
+          ["Saya tidak egois saat konflik", "scale"],
+          ["Saya lebih memilih diskusi daripada diam", "scale"],
+          ["Saya menghargai sudut pandang pasangan", "scale"],
+          ["Saya tidak mudah tersulut emosi", "scale"],
+          ["Saya mau meminta maaf terlebih dahulu", "scale"]
+        ]
+      },
+      {
+        title: "C. Keuangan",
+        questions: [
+          ["Saya disiplin mengatur keuangan", "scale"],
+          ["Saya memiliki tabungan", "scale"],
+          ["Saya tidak konsumtif", "scale"],
+          ["Gaya finansial", "select", ["Hemat", "Seimbang", "Boros"]],
+          ["Saya siap menjadi penanggung jawab finansial", "scale"],
+          ["Saya terbuka soal keuangan", "scale"],
+          ["Saya punya rencana investasi", "scale"],
+          ["Bagaimana pembagian keuangan ideal menurutmu?", "textarea"],
+          ["Apakah kamu punya utang?", "select", ["Ya", "Tidak", "Tidak ingin menjawab"]],
+          ["Saya siap transparansi keuangan", "scale"]
+        ]
+      },
+      {
+        title: "D. Rumah Tangga",
+        questions: [
+          ["Saya bersedia membantu pekerjaan rumah", "scale"],
+          ["Saya tidak kaku soal peran gender", "scale"],
+          ["Saya fleksibel dalam pembagian tugas", "scale"],
+          ["Saya siap tinggal mandiri", "scale"],
+          ["Saya menghormati pasangan", "scale"],
+          ["Saya tidak otoriter", "scale"],
+          ["Ingin tinggal setelah menikah", "select", ["Mandiri", "Dengan orang tua", "Fleksibel"]],
+          ["Peran rumah tangga menurutmu", "select", ["Tanggung jawab istri", "Dibagi bersama", "Fleksibel sesuai kondisi"]],
+          ["Apa ekspektasimu terhadap pasangan setelah menikah?", "textarea"],
+          ["Kebiasaan apa yang sulit kamu ubah?", "textarea"]
+        ]
+      },
+      {
+        title: "E. Anak & Parenting",
+        questions: [
+          ["Apakah kamu ingin punya anak?", "select", ["Ya", "Tidak", "Belum tahu"]],
+          ["Saya siap menjadi orang tua", "scale"],
+          ["Saya sabar dalam mengasuh anak", "scale"],
+          ["Peran ayah sangat penting dalam pengasuhan", "scale"],
+          ["Pendidikan anak adalah prioritas", "scale"],
+          ["Disiplin anak perlu diterapkan dengan bijak", "scale"],
+          ["Berapa jumlah anak yang kamu inginkan?", "text"],
+          ["Bagaimana cara mendidik anak menurutmu?", "textarea"],
+          ["Saya siap menyediakan waktu untuk anak", "scale"],
+          ["Saya mampu menyeimbangkan kerja dan keluarga", "scale"]
+        ]
+      },
+      {
+        title: "F. Cinta & Hubungan",
+        questions: [
+          ["Saya menjaga kesetiaan dalam hubungan", "scale"],
+          ["Saya berusaha tetap romantis setelah menikah", "scale"],
+          ["Saya mau merawat hubungan secara aktif", "scale"],
+          ["Saya menghargai kebutuhan emosional pasangan", "scale"],
+          ["Saya terbuka membahas perasaan", "scale"],
+          ["Bahasa cinta yang paling dominan", "select", ["Kata-kata", "Waktu bersama", "Sentuhan", "Hadiah", "Tindakan"]],
+          ["Apa yang membuatmu merasa dicintai?", "textarea"],
+          ["Apa harapanmu dalam hubungan suami istri?", "textarea"],
+          ["Kesetiaan adalah hal yang tidak bisa ditawar", "scale"],
+          ["Saya siap menjaga komitmen hubungan", "scale"]
+        ]
+      },
+      {
+        title: "G. Kepribadian",
+        questions: [
+          ["Saya mengenal kelebihan dan kekurangan diri", "scale"],
+          ["Saya mampu mengelola stres", "scale"],
+          ["Saya tidak mudah marah", "scale"],
+          ["Saya konsisten dalam tindakan", "scale"],
+          ["Saya bertanggung jawab atas keputusan saya", "scale"],
+          ["Tipe kepribadian", "select", ["Introvert", "Ekstrovert", "Ambivert"]],
+          ["Sebutkan kelebihan dirimu", "textarea"],
+          ["Sebutkan kekurangan dirimu", "textarea"],
+          ["Bagaimana kamu mengelola stres?", "textarea"],
+          ["Kesehatan mental penting dalam pernikahan", "scale"]
+        ]
+      },
+      {
+        title: "H. Keluarga & Lingkungan",
+        questions: [
+          ["Keluarga sangat penting bagi saya", "scale"],
+          ["Saya dekat dengan keluarga", "scale"],
+          ["Saya menghormati orang tua", "scale"],
+          ["Saya terbuka dengan keluarga pasangan", "scale"],
+          ["Saya mau menjaga hubungan dengan keluarga besar", "scale"],
+          ["Frekuensi ideal bertemu keluarga", "select", ["Sering", "Jarang", "Fleksibel"]],
+          ["Batasan seperti apa yang perlu dibuat dengan keluarga besar?", "textarea"],
+          ["Bagaimana pandanganmu tentang peran mertua?", "textarea"],
+          ["Pengalaman keluarga apa yang paling membentuk dirimu?", "textarea"],
+          ["Saya bisa menyeimbangkan pasangan dan keluarga", "scale"]
+        ]
+      },
+      {
+        title: "I. Agama & Spiritualitas",
+        questions: [
+          ["Agama penting dalam hidup saya", "scale"],
+          ["Saya berusaha menjaga ibadah rutin", "scale"],
+          ["Saya ingin mengajak pasangan bertumbuh secara spiritual", "scale"],
+          ["Pendidikan agama anak penting", "scale"],
+          ["Nilai spiritual memengaruhi keputusan saya", "scale"],
+          ["Saya ingin ada kegiatan ibadah bersama pasangan", "scale"],
+          ["Bagaimana agama memengaruhi cara hidupmu?", "textarea"],
+          ["Bagaimana pandanganmu tentang iman dalam pernikahan?", "textarea"],
+          ["Apa harapan spiritualmu dalam keluarga?", "textarea"],
+          ["Saya siap membangun keluarga dengan nilai agama", "scale"]
+        ]
+      },
+      {
+        title: "J. Masa Depan & Komitmen",
+        questions: [
+          ["Saya punya rencana hidup yang jelas", "scale"],
+          ["Saya memiliki target masa depan", "scale"],
+          ["Saya siap menghadapi perubahan hidup", "scale"],
+          ["Saya siap menghadapi kegagalan bersama pasangan", "scale"],
+          ["Saya serius membangun masa depan pernikahan", "scale"],
+          ["Di mana kamu ingin tinggal setelah menikah?", "textarea"],
+          ["Apa rencana hidupmu dalam 5 tahun ke depan?", "textarea"],
+          ["Apa rencana hidupmu dalam 10 tahun ke depan?", "textarea"],
+          ["Apa ketakutan terbesarmu dalam pernikahan?", "textarea"],
+          ["Apa komitmen terbesarmu jika menikah?", "textarea"]
+        ]
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+    let questionNumber = 1;
+
+    sections.forEach(section => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h2>${section.title}</h2>`;
+
+      section.questions.forEach(q => {
+        const [text, type, options] = q;
+        const div = document.createElement("div");
+        div.className = "question";
+        div.innerHTML = `<label>${questionNumber}. ${text}</label>`;
+
+        if (type === "scale") {
+          const scale = document.createElement("div");
+          scale.className = "scale";
+          for (let i = 1; i <= 5; i++) {
+            scale.innerHTML += `
+              <label><input type="radio" name="q${questionNumber}" value="${i}" required> ${i}</label>
+            `;
+          }
+          div.appendChild(scale);
+        } else if (type === "textarea") {
+          div.innerHTML += `<textarea name="q${questionNumber}" placeholder="Tulis jawabanmu..."></textarea>`;
+        } else if (type === "text") {
+          div.innerHTML += `<input type="text" name="q${questionNumber}" placeholder="Tulis jawaban singkat...">`;
+        } else if (type === "select") {
+          let select = `<select name="q${questionNumber}"><option value="">Pilih jawaban</option>`;
+          options.forEach(opt => select += `<option value="${opt}">${opt}</option>`);
+          select += `</select>`;
+          div.innerHTML += select;
+        }
+
+        card.appendChild(div);
+        questionNumber++;
+      });
+
+      form.appendChild(card);
+    });
+
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "submit";
+    submitBtn.textContent = "Lihat Hasil Kecocokan";
+    form.appendChild(submitBtn);
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const data = new FormData(form);
+      let score = 0;
+      let maxScore = 0;
+
+      for (const [key, value] of data.entries()) {
+        const num = Number(value);
+        if (!isNaN(num) && num >= 1 && num <= 5) {
+          score += num;
+          maxScore += 5;
+        }
+      }
+
+      const percentage = Math.round((score / maxScore) * 100);
+      let category = "";
+      let advice = "";
+
+      if (percentage >= 80) {
+        category = "💚 Sangat Cocok";
+        advice = "Nilai dan kesiapan pernikahan terlihat kuat. Tetap diskusikan jawaban paragraf untuk saling memahami lebih dalam.";
+      } else if (percentage >= 60) {
+        category = "💛 Cukup Cocok";
+        advice = "Ada dasar kecocokan yang baik, tetapi beberapa aspek tetap perlu dibicarakan lebih serius sebelum menikah.";
+      } else if (percentage >= 40) {
+        category = "🧡 Perlu Diskusi Mendalam";
+        advice = "Beberapa nilai dan kesiapan mungkin belum selaras. Gunakan hasil ini sebagai bahan diskusi terbuka.";
+      } else {
+        category = "❤️ Perlu Evaluasi Serius";
+        advice = "Banyak aspek penting yang perlu dibahas kembali. Jangan terburu-buru mengambil keputusan sebelum ada kejelasan.";
+      }
+
+      document.getElementById("scoreText").textContent = `${score}/${maxScore} (${percentage}%)`;
+      document.getElementById("categoryText").textContent = category;
+      document.getElementById("adviceText").textContent = advice;
+      document.getElementById("resultBox").style.display = "block";
+      document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
